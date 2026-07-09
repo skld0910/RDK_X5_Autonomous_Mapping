@@ -1,0 +1,89 @@
+# 已废弃：请改用 rect_detour_bottle.yaml（bottle）或 rect_detour_obstacle.yaml（纸盒）
+# 保留本文件仅为兼容旧脚本引用；内容与 rect_detour_obstacle.yaml 相同
+# 流程：第1~2转75°，第3转70°，第4转65° → 20/72/25cm
+
+detour_mode: fixed
+
+topics:
+  scan: /scan
+  imu: /imu
+  odom: /odom
+  cmd_vel: /cmd_vel
+
+sectors:
+  front_half_deg: 15.0
+  side_min_deg: 15.0
+  side_max_deg: 90.0
+  follow_half_deg: 45.0
+  right_upper_deg: [-55.0, -20.0]
+  right_mid_deg: [-90.0, -55.0]
+  right_lower_deg: [-135.0, -90.0]
+  left_upper_deg: [20.0, 55.0]
+  left_mid_deg: [55.0, 90.0]
+  left_lower_deg: [90.0, 135.0]
+
+thresholds:
+  D_detect: 0.90                  # 前方障碍判定放远（原 0.75）
+  D_clear: 0.75
+  D_obstacle_near: 0.95
+  D_obstacle_gone: 1.00
+  D_front_open: 0.50
+  D_lane_clear: 0.70
+  D_collision: 0.12
+  choose_side_margin: 0.12
+  range_min_valid: 0.12
+  range_max_valid: 10.0
+  consecutive_frames: 3
+  lateral_tol_m: 0.08
+
+fixed:
+  leg_dist_m: [0.20, 0.72, 0.25]   # 第1转后20cm / 平行72cm / 障前最后25cm
+  leg_min_sec: 1.2
+  post_turn_settle_sec: 1.0
+  creep_ramp_sec: 0.8
+  creep_start_linear_x: 0.06
+  startup_drift_check_m: 0.05
+  turn_compensation_deg: 15.0   # 默认每转 90-15=75°
+  leg_turn_extra_compensation_deg: [0, 0, 5, 10]  # 第3转+5°→70°；第4转+10°→65°
+  leg_turn_coast_deg: [0, 7.0, 0, 2.0]
+  pre_turn_settle_sec: 0.5                        # 每段直行结束→下一转前静止
+  final_yaw_align: false        # 第4转后不做 IMU 角度回调，直接继续直行
+  post_detour_ignore_sec: 5.0     # 绕障结束后忽略前方障碍检测，确保继续直行
+  straight_cruise: true           # 回正后 CRUISE 纯直线 wz=0，不做航向/横向 PID
+
+motion:
+  control_hz: 50.0
+  cruise_linear_x: 0.20
+  creep_linear_x: 0.22
+  callback_linear_x: 0.20
+  cruise_yaw_kp: 0.40
+  cruise_lat_kp: 0.30
+  cruise_max_wz: 0.25
+  fixed_cruise_linear_x: 0.20
+  creep_settle_sec: 0.45
+  creep_timeout_sec: 40.0
+  callback_fwd_min_sec: 2.0
+  callback_fwd_min_dist: 0.15
+  callback_yaw_kp: 0.50
+  callback_lat_kp: 0.45
+  callback_max_wz: 0.25
+  callback_lat_max_sec: 15.0
+
+turn:
+  mode: imu_yaw
+  angular_speed: 0.52
+  tolerance_deg: 0.8
+  coast_deg: 4.5
+  slowdown_deg: 30.0
+  min_slowdown_ratio: 0.12
+  settle_gz_deg: 3.0
+  stop_publish_sec: 0.8
+  settle_timeout_sec: 2.0
+  max_duration_sec: 30.0
+  trim_if_error_deg: 99.0
+  trim_max_per_turn: 0
+  align_tolerance_deg: 3.0
+
+turn_sequence_deg:
+  right: [-90.0, 90.0, 90.0, -90.0]
+  left: [90.0, -90.0, -90.0, 90.0]

@@ -1,0 +1,15 @@
+# WHEELTEC R3 4WD (C30D) motor test parameters
+# Geometry reference (not loaded by driver): radius 0.0375m, separation 0.18m, base 0.17m
+
+wheeltec_c30d_driver:
+  ros__parameters:
+    # This RDK X5 car: C30D chassis is on ttyACM0 (QinHeng), not ttyUSB0 (CP210x).
+    usart_port_name: "/dev/ttyACM0"
+    serial_baud_rate: 115200
+    robot_frame_id: "base_footprint"
+    odom_frame_id: "odom"
+    gyro_frame_id: "gyro_link"
+    publish_tf: true
+    # Motor deadband compensation — sync with config/mapping_motion_profile.yaml min_wz_out
+    min_wz_deband: 0.20
+    imu_gz_sign: 1.0

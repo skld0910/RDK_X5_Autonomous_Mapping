@@ -1,0 +1,8 @@
+# This RDK X5 car: YDLIDAR X3 on ttyUSB0 (CP210x, AA55 SDK stream)
+KERNEL=="ttyUSB*", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", MODE:="0777", GROUP:="dialout", SYMLINK+="ydlidar"
+
+# Alternate: YDLIDAR on QinHeng ttyACM
+KERNEL=="ttyACM*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", ATTRS{serial}=="5A6C068460", MODE:="0777", GROUP:="dialout", SYMLINK+="ydlidar"
+
+# CH340 classic
+KERNEL=="ttyUSB*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", MODE:="0777", GROUP:="dialout", SYMLINK+="ydlidar"

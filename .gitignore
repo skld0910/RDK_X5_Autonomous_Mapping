@@ -1,0 +1,23 @@
+# ROS2 / colcon build artifacts
+**/build/
+**/log/
+**/install/log/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+*.egg
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local env overrides (keep car_ports.env template)
+*.local.env

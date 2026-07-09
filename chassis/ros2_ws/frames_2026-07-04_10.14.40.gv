@@ -1,0 +1,11 @@
+digraph G {
+"base_footprint" -> "gyro_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"odom_combined" -> "base_footprint"[label=" Broadcaster: default_authority\nAverage rate: 50.327\nBuffer length: 4.352\nMost recent transform: 1783131280.932377\nOldest transform: 1783131276.58083\n"];
+"base_footprint" -> "base_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_footprint" -> "laser"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"map" -> "odom_combined"[label=" Broadcaster: default_authority\nAverage rate: 12.198\nBuffer length: 3.279\nMost recent transform: 1783131285.829651\nOldest transform: 1783131282.55042\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 1783131280.975762"[ shape=plaintext ] ;
+}->"map";
+}

@@ -1,0 +1,12 @@
+cmd_vel_smoother:
+  ros__parameters:
+    input_topic: cmd_vel_teleop
+    output_topic: cmd_vel
+    frequency: 50.0
+    max_accel_v: 0.2
+    max_accel_w: 2.0
+    max_decel_v: 0.3
+    max_decel_w: 0.6
+    min_wz_out: 0.20
+    turn_request_threshold: 0.01
+    turn_snap_threshold: 0.08

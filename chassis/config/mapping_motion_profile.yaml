@@ -1,0 +1,19 @@
+# Mapping motion defaults — shared by teleop, smoother, driver, and SLAM tuning notes.
+# Override at runtime: TELEOP_SPEED=0.08 TELEOP_TURN=0.22 ./run_teleop_mapping.sh  (slow/latch fallback)
+#
+# IMU yaw mapping (IMU_YAW_SCALE) was calibrated at wz=0.5 rad/s — mapping teleop must use same speed.
+#
+# Turn power (ROS -> C30D STM32 PID -> PWM):
+#   angular_speed 0.5 rad/s — matches calibration / run_teleop_calibrated.sh
+#   min_wz_out 0.20         — deadband compensation (smoother path only)
+#
+# SLAM pairing (mapper_params_wheeltec_official.yaml — T3 default):
+#   linear_speed 0.08 m/s  -> minimum_travel_distance 0.10 m (~1.25 s per scan insert)
+#   angular_speed 0.5      -> minimum_travel_heading 0.34 rad (~0.68 s per turn insert)
+#   minimum_time_interval 0.25, transform_timeout 2.0, throttle_scans 2, check_min_dist_and_heading_precisely true
+
+linear_speed: 0.08
+angular_speed: 0.5
+min_wz_out: 0.20
+slam_minimum_travel_distance: 0.10
+slam_minimum_travel_heading: 0.34

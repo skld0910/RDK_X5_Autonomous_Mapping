@@ -1,0 +1,60 @@
+display_name: 纸盒
+primary_class: refrigerator
+backup_classes:
+  - suitcase
+obstacle_classes:
+  refrigerator:
+    min_confidence: 0.18
+    note: "略放宽；配合外扩矩形区，中距离可触发"
+  suitcase:
+    min_confidence: 0.18
+    note: "与 refrigerator/vase 对齐"
+  vase:
+    min_confidence: 0.18
+confirm:
+  frames: 1
+  strong_hit_score: 0.28
+  streak_hold_below: 0.10
+# 矩形触发区 — 在 6 张标定基础上外扩（略放宽远界/横向）
+position:
+  zone_rect_enabled: true
+  min_offset_x: -0.42             # 左界再外扩
+  max_offset_x: 0.28              # 右界再外扩
+  min_area_ratio: 0.30            # 远界（更小框也可触发）
+  max_area_ratio: 0.78            # 近界略放宽
+  min_h_ratio: 0.52               # 远界 h 略降
+  max_h_ratio: 0.92               # 近界略放宽
+ref_match:
+  enabled: true
+  frames_dir: output/obstacle_ref_library
+  ref_min_index: 21
+  min_similarity: 0.62
+  min_similarity_close: 0.62
+  min_similarity_without_yolo: 0.72   # yolo_primary 且 YOLO 无映射类时须更高 sim
+  confirm_frames: 2
+  close_blur_max: 0
+  yolo_primary: true                 # 须 YOLO 见 refrigerator/suitcase/vase 才允许 ref 兜底
+  center_zooms: [1.0]             # 单档 zoom，加快后台 ref 刷新
+  size: [128, 96]                 # 略小尺寸，加快比对
+detour:
+  enabled: true
+  config: config/rect_detour_obstacle.yaml   # 纸盒左绕 75°/-80°/-70°/35°，20/62/30cm
+  side: left
+calibration:
+  notes: "矩形区在 2026-07-08 标定基础上外扩 ~15cm；ref_021+ 兜底"
+  zone_rect_samples: 6
+  source_image: output/obstacle_live_test.jpg
+  detections:
+  - coco_class: refrigerator
+    score: 0.317885
+    score_min: 0.262243
+    score_max: 0.411393
+    h_ratio: 0.723
+    offset_x: -0.128
+    backend: tros
+  - coco_class: suitcase
+    score: 0.508
+    h_ratio: 0.756
+    offset_x: -0.27
+    backend: bpu_daemon
+    note: "实车 TRACE #61 触发位"

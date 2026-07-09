@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<robot name="mini_4wd_robot">
+  <!-- WHEELTEC R3 4WD skid-steer chassis -->
+  <link name="base_footprint"/>
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.27 0.185 0.055"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0.2 0.4 0.8 1"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.0375" rpy="0 0 0"/>
+  </joint>
+
+  <!-- IMU board ~20 deg right of vehicle forward; yaw in rad (CCW +). Tune in URDF if map still rotated. -->
+  <link name="gyro_link"/>
+  <joint name="gyro_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="gyro_link"/>
+    <origin xyz="0 0 -0.1" rpy="0 0 -0.3491"/>
+  </joint>
+
+  <!-- X3: roll pi; yaw approx -51 deg (-0.8901 rad). Face-wall tune yaw here, not IMU_YAW_OFFSET. -->
+  <link name="laser"/>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="laser"/>
+    <origin xyz="0 0 0.18" rpy="3.141592653589793 0 -0.890117918490348"/>
+  </joint>
+
+  <link name="wheel_lf"/>
+  <joint name="wheel_lf_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="wheel_lf"/>
+    <origin xyz="0.085 0.09 0" rpy="1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+  <link name="wheel_rf"/>
+  <joint name="wheel_rf_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="wheel_rf"/>
+    <origin xyz="0.085 -0.09 0" rpy="1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+  <link name="wheel_lb"/>
+  <joint name="wheel_lb_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="wheel_lb"/>
+    <origin xyz="-0.085 0.09 0" rpy="1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+  <link name="wheel_rb"/>
+  <joint name="wheel_rb_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="wheel_rb"/>
+    <origin xyz="-0.085 -0.09 0" rpy="1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+</robot>

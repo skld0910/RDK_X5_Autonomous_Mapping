@@ -1,0 +1,60 @@
+# 摄像头离焦标定 — 2026-07-06
+# 焦距已固定，运行中勿再调节镜头
+
+camera:
+  device: /dev/video0
+  width: 640
+  height: 480
+  capture: v4l2_mjpg          # 640x480 MJPEG（勿用 2560x1440）
+
+# 实测记录（障碍物：白色纸板/纸盒）
+measurements:
+  far_60cm:
+    distance_m: 0.60
+    s_blur: 396.4
+    note: "远距清晰，继续行驶"
+  mid_30cm:
+    distance_m: 0.30
+    s_blur: 296.7
+    note: "中等距离，仍继续行驶"
+  near_15cm:
+    distance_m: 0.15
+    s_blur: 30.1
+    note: "触发停车距离（标定基准）"
+
+# 触发停车目标距离
+trigger_distance_m: 0.15
+
+# blur 归一化（按本摄像头三段实测）
+blur_normalize:
+  low: 25.0                   # 贴近 15cm 实测 S_blur≈30
+  high: 420.0                 # 贴近 60cm 实测 S_blur≈396
+
+# 触发阈值（动态前进：仅用 S_blur，不用 U）
+trigger:
+  mode: s_blur_only           # s_blur_only | both — 运动时 U 易偏早，只用清晰度
+  s_blur_stop: 45.0           # 更接近 15cm 才停（静态 15cm≈30；30cm 静止≈297）
+  use_relative_trigger: false
+  s_blur_ratio: 0.22
+  consecutive_frames: 2
+  min_cruise_frames: 4
+
+# U 仅作日志参考；mode=s_blur_only 时不参与停车
+uncertainty:
+  w_det: 0.0
+  w_blur: 1.0
+  w_depth: 0.0
+  u_threshold_stop: 0.92     # 仅 mode=both 时生效
+
+# 动态前进参数（按 v4l2 稳态 ~1.8Hz 标定：0.03m/s × 0.55s/帧 ≈ 1.7cm/帧）
+motion:
+  linear_x: 0.03
+  warmup_frames: 2
+  # IMU 闭环转弯（Mahony 已修复，用 /imu 四元数 yaw 精确到 90°）
+  turn_deg: 90.0              # 正=左转/CCW，负=右转/CW
+  turn_mode: imu_yaw
+  angular_z: 0.22             # 略降速，减小停转后惯性滑移
+  turn_tolerance_deg: 0.8      # 最终允许 ±0.8°
+  turn_coast_deg: 3.3         # 提前 3.3° 发停转（88°停→91.8° 实测滑移约 3.8°）
+  turn_slowdown_deg: 30.0      # 最后 30° 逐步减速
+  imu_topic: /imu

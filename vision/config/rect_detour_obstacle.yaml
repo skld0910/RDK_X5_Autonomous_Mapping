@@ -1,0 +1,118 @@
+# 矩形绕障 — 纸盒障碍物专用（与 bottle 参数隔离）
+# 流程：第1转75°，第2转80°，第3转70°，第4转35° → 20/62/30cm
+# IMU：leg 转弯用 Mahony 四元数 yaw；绕障结束前 post_detour_yaw_align 原地回 θ0
+
+detour_mode: fixed
+external_trigger_only: true
+
+topics:
+  scan: /scan
+  imu: /imu
+  odom: /odom
+  cmd_vel: /cmd_vel
+
+sectors:
+  front_half_deg: 15.0
+  side_min_deg: 15.0
+  side_max_deg: 90.0
+  follow_half_deg: 45.0
+  right_upper_deg: [-55.0, -20.0]
+  right_mid_deg: [-90.0, -55.0]
+  right_lower_deg: [-135.0, -90.0]
+  left_upper_deg: [20.0, 55.0]
+  left_mid_deg: [55.0, 90.0]
+  left_lower_deg: [90.0, 135.0]
+
+thresholds:
+  D_detect: 0.90
+  D_clear: 0.75
+  D_obstacle_near: 0.95
+  D_obstacle_gone: 1.00
+  D_front_open: 0.50
+  D_lane_clear: 0.70
+  D_collision: 0.12
+  choose_side_margin: 0.12
+  range_min_valid: 0.12
+  range_max_valid: 10.0
+  consecutive_frames: 3
+  lateral_tol_m: 0.08
+
+fixed:
+  default_side: left
+  leg_dist_m: [0.20, 0.62, 0.23]   # 第1转后20cm / 平行62cm / 障前23cm（原16+7cm）
+  # 四转角度（度，含符号；左绕障）— 第1转90°少15°→75°
+  leg_turn_cmd_deg:
+    left: [75, -80, -70, 35]      # 第2转 -40→-80（多转40°）
+    right: [-75, 80, 70, -35]
+  leg_min_sec: 1.2
+  post_turn_settle_sec: 1.0
+  creep_ramp_sec: 0.8
+  creep_start_linear_x: 0.06
+  startup_drift_check_m: 0.05
+  # leg_turn_extra_compensation_deg 已废弃：有 leg_turn_cmd_deg 时代码不再叠加
+  turn_compensation_deg: 15.0          # 仅无 leg_turn_cmd_deg 时回退
+  leg_turn_coast_deg: [0, 0, 0, 0]  # 严格按命令角，不做提前停转
+  pre_turn_settle_sec: 0.5
+  lock_external_theta0: true       # 外部触发 θ0 不随“第1转前刷新”改掉
+  final_leg_align_theta0: true     # 第4转：按 IMU 相对 θ0 偏差闭环（不再用名义角硬转）
+  final_leg_align_max_deg: 95.0
+  creep_yaw_kp: 1.0                # 直行段航向保持（每段曾偏 8~11°）
+  final_yaw_align: true
+  post_detour_yaw_align:
+    enabled: true                 # 绕障结束前原地 IMU 回正（ImuTurn 闭环，比 vision P 控可靠）
+    skip_tolerance_deg: 1.5
+    max_attempts: 4
+    settle_sec: 0.5
+    min_correction_deg: 1.5
+    turn:
+      mode: imu_yaw                 # 短角 leg 转：四元数 yaw 闭环（本板比 gz 积分稳）
+      angular_speed: 0.52
+      tolerance_deg: 1.5
+      coast_deg: 4.0
+      slowdown_deg: 25.0
+      min_slowdown_ratio: 0.12
+      settle_gz_deg: 3.0
+      stop_publish_sec: 0.8
+      settle_timeout_sec: 2.0
+      max_duration_sec: 15.0
+  post_detour_ignore_sec: 5.0
+  post_detour_exit_creep_m: 0.25    # 原地回正后短直走+锁θ0，再交还 vision（防一起步就漂）
+  post_detour_exit_creep_vx: 0.06
+  straight_cruise: true           # 绕障结束后纯直线 wz=0
+
+motion:
+  control_hz: 50.0
+  cruise_linear_x: 0.20
+  creep_linear_x: 0.22
+  callback_linear_x: 0.20
+  cruise_yaw_kp: 0.40
+  cruise_lat_kp: 0.30
+  cruise_max_wz: 0.25
+  fixed_cruise_linear_x: 0.20
+  creep_settle_sec: 0.45
+  creep_timeout_sec: 40.0
+  callback_fwd_min_sec: 2.0
+  callback_fwd_min_dist: 0.15
+  callback_yaw_kp: 0.50
+  callback_lat_kp: 0.45
+  callback_max_wz: 0.25
+  callback_lat_max_sec: 15.0
+
+turn:
+  mode: imu_yaw                   # 四段 leg 短角转弯（75/-80/-70/35°）
+  angular_speed: 0.52
+  tolerance_deg: 1.5
+  coast_deg: 4.0
+  slowdown_deg: 25.0
+  min_slowdown_ratio: 0.12
+  settle_gz_deg: 3.0
+  stop_publish_sec: 0.8
+  settle_timeout_sec: 2.0
+  max_duration_sec: 30.0
+  trim_if_error_deg: 3.0
+  trim_max_per_turn: 1
+  align_tolerance_deg: 3.0
+
+turn_sequence_deg:
+  right: [-90.0, 90.0, 90.0, -90.0]
+  left: [90.0, -90.0, -90.0, 90.0]

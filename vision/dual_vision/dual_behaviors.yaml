@@ -1,0 +1,75 @@
+# dual_vision 双目标主配置 — run-dual（T5）唯一入口读取本文件
+#
+# 结构说明：
+#   vision_hz / cruise        — 视觉环频率与巡航线速度
+#   behaviors.bottle/obstacle — 各自 YAML 与绕障配置路径
+#   yolo.gate_cruise          — BPU 就绪前禁止前进（见 trash_bottle_spin_node）
+#   radar_trigger.enabled     — false = 纯视觉触发，不等待激光距离
+#
+# 判定逻辑：dual_vision/cruise_judge.py（无 priority 列表）
+# 执行逻辑：dual_vision/cruise_dispatch.py → vision_behavior_node
+
+vision_hz: 20.0                   # 视觉环 20Hz（YOLO 优先 + 参考图后台）
+
+cruise:
+  linear_x: 0.05
+
+cruise_trace_interval: 5          # TRACE 每 5 帧打一次（近触发仍每帧）
+
+# 双目标模式：无 priority 先后；由 DualCruiseJudge 并行判定
+parallel_triggers: true
+dual_equal_priority: true
+
+priority: []
+
+capture:
+  backend: opencv
+  pipeline: true
+
+behaviors:
+  bottle:
+    enabled: true
+    config: dual_vision/bottle/config/yolo_trash_bottle.yaml
+    detection_score_margin: 0.02   # 有效阈 = min_score - margin
+    suppress_sec_after_detour: 12.0
+    detour:
+      enabled: true
+      config: dual_vision/bottle/config/rect_detour_bottle.yaml
+      side: left
+
+  obstacle:
+    enabled: true
+    config: config/yolo_obstacle.yaml
+    detection_score_margin: 0.01   # 有效阈 ≈ min_conf 0.18 - 0.01 = 0.17
+    suppress_sec_after_detour: 12.0
+    resume_yaw_trim:
+      enabled: false
+    detour:
+      enabled: true
+      config: config/rect_detour_obstacle.yaml
+      side: left
+
+topics:
+  state: /vision_behavior/state
+  active: /vision_behavior/active
+  cmd_vel: /cmd_vel
+  imu: /imu
+  scan: /scan
+
+radar_trigger:
+  enabled: false
+  stale_timeout_sec: 1.5
+
+visual_latch:
+  enabled: false
+
+yolo:
+  infer_timeout_sec: 0.20          # 单次 BPU 推理最长等待（秒）
+  gate_cruise: true                # true=冷启动时停车，等 BPU 连续 N 次推理成功
+  ready_probe_frames: 3            # 连续成功次数（见 trash_bottle_spin_node._yolo_probe_step）
+  ready_min_wait_sec: 3.0           # daemon 启动后至少等待（给模型加载时间）
+  ready_max_wait_sec: 30.0         # 超时仅告警，仍保持停车直至成功
+  runtime_pause_fail_streak: 5     # 巡航中连续超时则再次停车等待
+
+blur_warn:
+  min_score: 50.0

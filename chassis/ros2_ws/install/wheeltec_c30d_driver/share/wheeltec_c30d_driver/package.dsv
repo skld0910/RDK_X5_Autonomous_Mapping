@@ -1,0 +1,3 @@
+source;share/wheeltec_c30d_driver/hook/pythonpath.ps1
+source;share/wheeltec_c30d_driver/hook/pythonpath.dsv
+source;share/wheeltec_c30d_driver/hook/pythonpath.sh

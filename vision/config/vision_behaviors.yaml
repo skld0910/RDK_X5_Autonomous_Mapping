@@ -1,0 +1,76 @@
+# 统一视觉行为 — 纯摄像头阈值触发（不用雷达距离门控）
+#
+# 流程：巡航 → YOLO 识别正前方 bottle/纸盒 → 达标即触发
+# bottle  → 停 → 360° → 复检 →（仍在）rect_detour_bottle.yaml / 消失则直行
+# 纸盒     → 停 → rect_detour_obstacle.yaml 左绕障
+
+vision_hz: 20.0                 # 视觉环 20Hz（参考图后台 + YOLO 优先）
+
+cruise_trace_interval: 5
+
+cruise:
+  linear_x: 0.05                 # 略降速，配合更高视觉频率留判定余量
+
+# 纸盒：YOLO 为主；参考图 sim≥0.90 仅 YOLO 未命中时兜底
+# bottle / 纸盒 同帧均达标时比置信度，无固定优先级
+parallel_triggers: true
+
+priority:
+  - obstacle
+  - bottle
+
+# 采集：OpenCV 常驻 + 后台流水线（本板实测 ~60ms vs v4l2 ~550ms）
+capture:
+  backend: opencv                # 本板 auto 易 V4L2 select 超时；opencv ~60ms
+  pipeline: true                 # 后台线程持续采帧，与 YOLO 并行
+
+behaviors:
+  bottle:
+    enabled: true
+    config: config/yolo_trash_bottle.yaml
+    detection_score_margin: 0.02
+    suppress_sec_after_detour: 12.0
+    detour:
+      enabled: true
+      config: config/rect_detour_bottle.yaml
+      side: left
+
+  obstacle:
+    enabled: true
+    config: config/yolo_obstacle.yaml
+    detection_score_margin: 0.01
+    suppress_sec_after_detour: 12.0
+    # 绕障内 post_detour_yaw_align 已做原地回正；vision 边走边修在本板不可靠，已关闭
+    resume_yaw_trim:
+      enabled: false
+    detour:
+      enabled: true
+      config: config/rect_detour_obstacle.yaml   # 纸盒专用，与 bottle 绕障隔离
+      side: left
+
+topics:
+  state: /vision_behavior/state
+  active: /vision_behavior/active
+  cmd_vel: /cmd_vel
+  imu: /imu
+  scan: /scan
+
+# 雷达门控：仅控制「视觉达标后是否还要等距离≤30cm」；绕障本身始终需要 /scan
+radar_trigger:
+  enabled: false
+  stale_timeout_sec: 1.5          # ydlidar 5~10Hz；0.5s 过严易误报「无 scan」
+
+visual_latch:
+  enabled: false
+
+# BPU 推理超时（秒）：空帧快速返回，不阻塞下一帧
+yolo:
+  infer_timeout_sec: 0.20        # BPU 空帧快速返回
+  gate_cruise: true
+  ready_probe_frames: 3
+  ready_min_wait_sec: 3.0
+  ready_max_wait_sec: 30.0
+  runtime_pause_fail_streak: 5
+
+blur_warn:
+  min_score: 50.0              # S_blur 低于此：画面失焦/太近，YOLO与参考图均易失效

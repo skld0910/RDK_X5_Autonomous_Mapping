@@ -1,0 +1,14 @@
+# Fast-turn mapping profile for C30D 4WD skid-steer (overcomes motor deadband / turn stutter).
+# Use: MAPPING_MOTION_PROFILE=.../mapping_motion_profile_fast.yaml ./run_teleop_mapping.sh
+# Or:  TELEOP_TURN=0.35 ./run_teleop_mapping.sh
+#
+# Wheeltec reference: velocity_smoother speed_lim_w: 0.3; chassis max_angular_vel: 0.5
+#
+# SLAM pairing (mapper_params_rdk.yaml minimum_travel_heading: 0.20):
+#   angular_speed 0.35 rad/s -> ~0.57 s per heading insert at 0.20 rad
+
+linear_speed: 0.08
+angular_speed: 0.35
+min_wz_out: 0.25
+slam_minimum_travel_distance: 0.10
+slam_minimum_travel_heading: 0.20

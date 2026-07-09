@@ -1,0 +1,80 @@
+# 矩形绕障 v3.1 — radar 雷达判据 | fixed 固定距离开环
+
+detour_mode: radar
+
+topics:
+  scan: /scan
+  imu: /imu
+  odom: /odom
+  cmd_vel: /cmd_vel
+
+sectors:
+  front_half_deg: 15.0
+  side_min_deg: 15.0
+  side_max_deg: 90.0
+  follow_half_deg: 45.0
+  right_upper_deg: [-55.0, -20.0]
+  right_mid_deg: [-90.0, -55.0]
+  right_lower_deg: [-135.0, -90.0]
+  left_upper_deg: [20.0, 55.0]
+  left_mid_deg: [55.0, 90.0]
+  left_lower_deg: [90.0, 135.0]
+
+thresholds:
+  D_detect: 0.55
+  D_clear: 0.65
+  D_obstacle_near: 0.85
+  D_obstacle_gone: 0.90
+  D_front_open: 0.50
+  D_lane_clear: 0.70
+  D_collision: 0.15
+  choose_side_margin: 0.12
+  range_min_valid: 0.12
+  range_max_valid: 10.0
+  consecutive_frames: 3
+  lateral_tol_m: 0.10
+
+  # CREEP #0 / #1 共用：右侧 rm 必须开阔 + 右下 rl 放宽（不看 ru）
+  creep_side_rm_clear: 1.02
+  creep_side_rl_clear: 0.68
+
+  # CREEP #2：过障碍后主要看前方畅通
+  creep2_d_front_clear: 0.60
+
+motion:
+  control_hz: 50.0
+  cruise_linear_x: 0.05
+  creep_linear_x: 0.06
+  callback_linear_x: 0.05      # 过障碍后直行修补横向
+  cruise_yaw_kp: 0.40
+  cruise_lat_kp: 0.30
+  cruise_max_wz: 0.15
+  creep_min_sec: [2.0, 2.5, 1.5]
+  creep_min_dist: [0.38, 0.35, 0.18]   # creep0 多走 ~38cm 再转
+  creep_settle_sec: 0.45
+  creep_timeout_sec: 35.0
+  callback_fwd_min_sec: 3.0
+  callback_fwd_min_dist: 0.25
+  callback_yaw_kp: 0.55
+  callback_lat_kp: 0.40
+  callback_max_wz: 0.18
+  callback_lat_max_sec: 12.0
+
+turn:
+  mode: imu_yaw
+  angular_speed: 0.22
+  tolerance_deg: 0.8
+  coast_deg: 3.3
+  slowdown_deg: 30.0
+  min_slowdown_ratio: 0.12
+  settle_gz_deg: 3.0
+  stop_publish_sec: 0.8
+  settle_timeout_sec: 2.0
+  max_duration_sec: 30.0
+  trim_if_error_deg: 99.0
+  trim_max_per_turn: 0
+  align_tolerance_deg: 2.0
+
+turn_sequence_deg:
+  right: [-90.0, 90.0, 90.0]
+  left: [90.0, -90.0, -90.0]

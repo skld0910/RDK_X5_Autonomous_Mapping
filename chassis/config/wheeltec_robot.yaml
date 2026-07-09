@@ -1,0 +1,15 @@
+# WHEELTEC R3 4WD geometry reference (for Nav2/SLAM; not loaded by c30d_driver)
+# wheel_radius: 0.0375 m
+# wheel_separation: 0.18 m
+# wheel_base: 0.17 m
+# max_linear_vel: 0.3 m/s
+# max_angular_vel: 0.5 rad/s
+
+wheeltec_c30d_driver:
+  ros__parameters:
+    usart_port_name: "/dev/wheeltec_controller"
+    serial_baud_rate: 115200
+    robot_frame_id: "base_footprint"
+    odom_frame_id: "odom"
+    gyro_frame_id: "gyro_link"
+    publish_tf: true

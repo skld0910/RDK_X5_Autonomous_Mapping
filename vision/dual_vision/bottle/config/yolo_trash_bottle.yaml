@@ -1,0 +1,103 @@
+# 捡垃圾场景 — bottle 检测与原地转圈等待标定
+# 用途：bottle 检测 → 原地转 360° 一次 → IMU 回正 → 复检 → 仍在则固定距离绕障
+
+display_name: 垃圾瓶
+target_class: bottle
+
+confidence:
+  calibration_score: 0.513797
+  min_score: 0.40               # 略放宽（有效≈0.38，margin 0.02）
+  recheck_min_score: 0.28
+
+primary_class: bottle
+backup_classes:
+  - cup
+  - wine glass
+
+confirm:
+  frames: 1
+  vision_hz: 10.0
+  strong_hit_score: 0.48         # score≥此值免等多帧
+  streak_hold_below: 0.18
+
+yolo:
+  infer_timeout_sec: 0.20
+
+position:
+  zone_rect_enabled: true
+  min_offset_x: -0.6935
+  max_offset_x: 0.4872
+  min_area_ratio: 0.065           # 远界略放宽（原 0.0785）
+  max_area_ratio: 0.20            # 近界略放宽
+  min_h_ratio: 0.58               # 远界 h 放宽（原 0.6567）
+  max_h_ratio: 0.90
+
+ref_match:
+  enabled: true
+  frames_dir: output/bottle_ref_library
+  min_similarity: 0.75
+  min_similarity_close: 0.75
+  close_blur_max: 0
+  yolo_primary: true
+  center_zooms: [1.0, 1.3]
+  size: [128, 96]
+
+recheck:
+  settle_sec: 0.15
+  capture_timeout_sec: 5
+  capture_retries: 2
+
+spin:
+  angle_deg: 360.0
+  angular_speed: 0.32
+  tolerance_deg: 1.5
+  coast_deg: 5.5
+  slowdown_deg: 30.0
+  min_slowdown_ratio: 0.15
+  settle_gz_deg: 3.0
+  stop_publish_sec: 0.8
+  settle_timeout_sec: 1.5
+  max_duration_sec: 70.0
+  max_loops: 1
+  gyro_bias_subtract: true
+  mode: gz_integrate
+
+realign:
+  enabled: true
+  skip_tolerance_deg: 2.0
+  angular_speed: 0.52
+  tolerance_deg: 1.5
+  coast_deg: 4.5
+  slowdown_deg: 25.0
+  min_slowdown_ratio: 0.12
+  settle_gz_deg: 3.0
+  stop_publish_sec: 0.8
+  settle_timeout_sec: 2.0
+  max_duration_sec: 20.0
+
+detour:
+  enabled: true
+  mode: fixed
+  side: left
+  config_radar: config/rect_detour.yaml
+  config_fixed: dual_vision/bottle/config/rect_detour_bottle.yaml
+
+resume:
+  cruise_linear_x: 0.12
+
+topics:
+  cmd_vel: /cmd_vel
+  imu: /imu
+
+calibration:
+  source_image: /tmp/bottle_live_test.jpg
+  captured_at: "2026-07-08"
+  notes: "矩形触发区 20 张 TROS 标定；远近不变；左右 1.833x 外扩"
+  zone_rect_samples: 20
+  zone_physical_depth_cm: 7
+  detection:
+    coco_class: bottle
+    score: 0.513797
+    bbox: [243, 106, 364, 638]
+    bbox_center_x: 303
+    bbox_size: [121, 532]

@@ -1,0 +1,38 @@
+# 终点人物场景 — person 检测与停车标定
+# 用途：正前方指定位置有人且 person 置信度达标 → 小车停车不动（到达终点）
+
+display_name: 终点人物
+
+# COCO 原生 person 类，无需映射
+target_class: person
+
+# 置信度：以 2026-07-07 正前方坐姿实机标定为基准
+confidence:
+  calibration_score: 0.885695   # /tmp/person_endpoint_test.jpg 标定值
+  min_score: 0.55               # 触发阈值（标定值 × ~0.62，留余量）
+
+# 位置裁决：标定者须坐在摄像头正前方（本次 offset_x≈0, h_ratio≈0.78）
+position:
+  max_offset_x: 0.20            # |offset_x| 须小于此值（画面中央）
+  min_h_ratio: 0.50             # 框高占画面比例，排除远处路人
+  min_area_ratio: 0.25          # 框面积占比，排除小目标误检
+  select_largest: true          # 多人时取「正前方且面积最大」者
+
+confirm:
+  frames: 2                     # 连续 N 帧 person 达标才停车
+  interval_sec: 0.55            # 采帧间隔（v4l2 ~1.8 Hz）
+
+stop:
+  hold_zero_vel: true           # 到达后持续发布 cmd_vel=0
+  stop_publish_sec: 1.0         # 停车指令重复发布间隔
+
+calibration:
+  source_image: /tmp/person_endpoint_test.jpg
+  render_source: /tmp/render_feedback_0_0.jpeg
+  detection:
+    coco_class: person
+    score: 0.885695
+    bbox: [176, 37, 455, 414]   # x1, y1, x2, y2 取整
+    offset_x: -0.014            # 横向偏移，≈0 表示正前方
+    h_ratio: 0.785              # 框高 / 画面高
+    area_ratio: 0.342           # 框面积 / 画面面积

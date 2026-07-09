@@ -1,0 +1,35 @@
+# Gyro / IMU verification report — 2026-07-04
+# Plan: IMU Gyro Accuracy Assessment
+
+## 1. Stationary drift (verify_stationary_yaw_drift.sh 30 0.5)
+RESULT: PASS
+  samples=603  max_yaw_drift=0.000 deg  (threshold 0.5 deg)
+
+## 2. Closed-loop 90 deg (calibrate_turn_90.sh --wz -0.12)
+RESULT: PASS (turn accuracy + post-stop drift)
+  cmd wz=-0.120 rad/s
+  fused yaw0=+92.82 deg  yaw1=+0.86 deg
+  fused Δyaw (SLAM TF)  -91.96 deg
+  |Δyaw - target|       1.96 deg  (threshold 5 deg)
+
+  post-stop drift (5s)    0.000 deg  (threshold 0.2 deg)
+
+## 3. Wheel / IMU / Fused comparison (todo: compare-imu-wheel-fused)
+  wheel odom Δyaw         +88.12 deg  (error vs 90°: 1.88 deg, ~2.1% under)
+  IMU quaternion Δyaw     -91.96 deg  (error vs 90°: 1.96 deg over, NOT under-report)
+  fused Δyaw              -91.96 deg  (matches IMU — EKF imu0 yaw dominant)
+
+CONCLUSION: IMU does NOT systematically under-report >10%.
+  GYRO_RATIO=0.00026644 — NO CHANGE needed.
+  Wheel slightly under IMU (~3.8 deg gap) — normal slip/integration; EKF correctly trusts IMU.
+
+## 4. Calibrated teleop (todo: mapping-with-calibrated-teleop)
+  config/calibrated_turn.env:  CALIBRATED_TURN=0.12
+  mapping_motion_profile.yaml: calibrated_angular_speed: 0.12
+  Use for mapping: scripts/run_teleop_calibrated.sh
+    speed=0.05 m/s  turn=0.12 rad/s  (direct /cmd_vel, no smoother)
+  Do NOT use fast joystick turns for yaw validation.
+
+## 5. STM32 / RDK code changes
+  STM32: NO change required (ICM20948 ±500dps matches GYRO_RATIO)
+  RDK:   NO change required (bias + ZARU + Mahony + EKF already in place)

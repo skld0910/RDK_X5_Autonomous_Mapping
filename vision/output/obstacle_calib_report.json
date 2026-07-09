@@ -1,0 +1,182 @@
+{
+  "samples": [
+    {
+      "idx": 1,
+      "latency_ms": 5262.138788999891,
+      "cap_ms": 545.5928540000059,
+      "all_count": 0,
+      "backend": "tros",
+      "hit_class": null,
+      "hit_score": 0.0,
+      "h_ratio": 0.0,
+      "offset_x": 0.0,
+      "area_ratio": 0.0,
+      "bbox": null,
+      "would_trigger": false
+    },
+    {
+      "idx": 2,
+      "latency_ms": 5555.929867000032,
+      "cap_ms": 563.4260930000892,
+      "all_count": 1,
+      "backend": "tros",
+      "hit_class": "refrigerator",
+      "hit_score": 0.262243,
+      "h_ratio": 0.9125,
+      "offset_x": -0.1046875,
+      "area_ratio": 0.73712890625,
+      "bbox": [
+        28,
+        1,
+        545,
+        439
+      ],
+      "would_trigger": false
+    },
+    {
+      "idx": 3,
+      "latency_ms": 5747.053817000051,
+      "cap_ms": 576.906044999987,
+      "all_count": 2,
+      "backend": "tros",
+      "hit_class": "refrigerator",
+      "hit_score": 0.264925,
+      "h_ratio": 0.60625,
+      "offset_x": -0.1109375,
+      "area_ratio": 0.506787109375,
+      "bbox": [
+        17,
+        137,
+        552,
+        428
+      ],
+      "would_trigger": false
+    },
+    {
+      "idx": 4,
+      "latency_ms": 5291.394449999871,
+      "cap_ms": 541.7468990001453,
+      "all_count": 0,
+      "backend": "tros",
+      "hit_class": null,
+      "hit_score": 0.0,
+      "h_ratio": 0.0,
+      "offset_x": 0.0,
+      "area_ratio": 0.0,
+      "bbox": null,
+      "would_trigger": false
+    },
+    {
+      "idx": 5,
+      "latency_ms": 5394.723406999901,
+      "cap_ms": 562.9066090000379,
+      "all_count": 2,
+      "backend": "tros",
+      "hit_class": "refrigerator",
+      "hit_score": 0.411393,
+      "h_ratio": 0.8916666666666667,
+      "offset_x": -0.15,
+      "area_ratio": 0.7300520833333334,
+      "bbox": [
+        10,
+        1,
+        534,
+        429
+      ],
+      "would_trigger": true
+    },
+    {
+      "idx": 6,
+      "latency_ms": 5373.740754999972,
+      "cap_ms": 580.6167990001541,
+      "all_count": 0,
+      "backend": "tros",
+      "hit_class": null,
+      "hit_score": 0.0,
+      "h_ratio": 0.0,
+      "offset_x": 0.0,
+      "area_ratio": 0.0,
+      "bbox": null,
+      "would_trigger": false
+    },
+    {
+      "idx": 7,
+      "latency_ms": 5398.916544000031,
+      "cap_ms": 555.1327369998944,
+      "all_count": 2,
+      "backend": "tros",
+      "hit_class": "refrigerator",
+      "hit_score": 0.307103,
+      "h_ratio": 0.6020833333333333,
+      "offset_x": -0.1453125,
+      "area_ratio": 0.4957779947916667,
+      "bbox": [
+        10,
+        137,
+        537,
+        426
+      ],
+      "would_trigger": false
+    },
+    {
+      "idx": 8,
+      "latency_ms": 5302.359027999955,
+      "cap_ms": 575.9321789998921,
+      "all_count": 1,
+      "backend": "tros",
+      "hit_class": "refrigerator",
+      "hit_score": 0.34376,
+      "h_ratio": 0.6041666666666666,
+      "offset_x": -0.1265625,
+      "area_ratio": 0.50693359375,
+      "bbox": [
+        11,
+        137,
+        548,
+        427
+      ],
+      "would_trigger": true
+    }
+  ],
+  "by_class": {
+    "refrigerator": {
+      "n": 5,
+      "score_min": 0.262243,
+      "score_max": 0.411393,
+      "score_mean": 0.3178848,
+      "score_stdev": 0.05555233024239397,
+      "h_min": 0.6020833333333333,
+      "h_mean": 0.7233333333333333,
+      "offset_mean": -0.1275,
+      "offset_abs_max": 0.15
+    }
+  },
+  "primary_class": "refrigerator",
+  "recommended": {
+    "obstacle_classes": {
+      "refrigerator": {
+        "min_confidence": 0.24,
+        "note": "2026-07-08 live BPU 标定 n=5 score=0.262~0.411"
+      },
+      "suitcase": {
+        "min_confidence": 0.32
+      },
+      "vase": {
+        "min_confidence": 0.28
+      }
+    },
+    "position": {
+      "max_offset_x": 0.23,
+      "min_h_ratio": 0.554
+    },
+    "confirm": {
+      "frames": 1,
+      "strong_hit_score": 0.35,
+      "streak_hold_below": 0.12
+    },
+    "primary_class": "refrigerator",
+    "backup_classes": []
+  },
+  "image": "/root/workspace/camera/output/obstacle_calib_live.jpg",
+  "score_margin": 0.06
+}

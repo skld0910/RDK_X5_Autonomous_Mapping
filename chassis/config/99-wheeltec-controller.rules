@@ -1,0 +1,5 @@
+# This RDK X5 car: C30D chassis on ttyACM0 (QinHeng CH343)
+KERNEL=="ttyACM*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", ENV{ID_MM_DEVICE_IGNORE}="1", MODE:="0777", GROUP:="dialout", SYMLINK+="wheeltec_controller"
+
+# Fallback: classic C30D on CP210x ttyUSB (other wiring)
+KERNEL=="ttyUSB*", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="0002", ENV{ID_MM_DEVICE_IGNORE}="1", MODE:="0777", GROUP:="dialout", SYMLINK+="wheeltec_controller"
